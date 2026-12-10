@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CPT Audit Entry Form</title>
+<script>document.documentElement.classList.add("js");</script>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f7f9fa; --surface:#ffffff; --surface-alt:#eef3f4; --text:#17252b; --dim:#5b6b72;
+    --border:#d8e1e4; --accent:#0b5563; --on-accent:#ffffff; --warn:#b45309; --warn-bg:#fdf3e3;
+    --bad:#b3261e; --bad-bg:#fdecea; --ok:#0b5563;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10181b; --surface:#1a2429; --surface-alt:#222f36; --text:#eef4f5; --dim:#9db2b9;
+      --border:#33454d; --accent:#4fb3c4; --on-accent:#062a31; --warn:#e8a04c; --warn-bg:#2b2113;
+      --bad:#f0807a; --bad-bg:#2e1a19; --ok:#4fb3c4;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{touch-action:manipulation}
+  button,label,summary,input,textarea,select{touch-action:manipulation}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .display{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif}
+  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  .wrap{max-width:56rem;margin:0 auto;padding:0 1rem 3rem}
+  h1{font-size:1.9rem;line-height:1.2;margin:0;font-weight:600}
+  h2{font-size:1.25rem;margin:0;font-weight:600}
+  .muted{color:var(--dim)}
+  .small{font-size:.85rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+  label{font-size:.9rem;font-weight:600;display:block}
+  input[type="text"],input[type="date"],textarea,select{
+    width:100%;max-width:100%;min-width:0;margin-top:.35rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);
+    color:var(--text);padding:.6rem .75rem;font:inherit;font-size:.95rem}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:11px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);padding:.65rem 1.1rem;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;min-height:3rem}
+  .btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-small{min-height:2.5rem;padding:.45rem .8rem;font-size:.85rem;border-radius:9px}
+  .grid2{display:grid;gap:1rem}
+  .grid2>div{min-width:0}
+  @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+  .section-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--border);padding:.9rem 1rem}
+  .items{list-style:none;margin:0;padding:0}
+  .items li{padding:.85rem 1rem;border-bottom:1px solid var(--border)}
+  .items li:last-child{border-bottom:none}
+  .ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.55rem}
+  /* Native radio controls: tapping works in Safari and in viewers that block button scripts.
+     The real <input> covers the whole label, so the full box is the tap target on iPhone. */
+  .rate-label{position:relative;display:block;min-height:3.1rem;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  .rate-input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0.01;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+  .rate-face{display:flex;align-items:center;justify-content:center;text-align:center;min-height:3.1rem;height:100%;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--dim);
+    font-size:.8rem;font-weight:600;padding:.35rem .15rem;line-height:1.15;pointer-events:none}
+  @media(min-width:640px){.rate-face{font-size:.88rem}}
+  .rate-label:active .rate-face{filter:brightness(.96)}
+  .rate-input:checked+.rate-face{color:#fff;border-color:transparent}
+  .rate-label[data-v="adequate"] .rate-input:checked+.rate-face{background:var(--accent);color:var(--on-accent)}
+  .rate-label[data-v="inadequate"] .rate-input:checked+.rate-face{background:var(--warn);color:#fff}
+  .rate-label[data-v="not_observed"] .rate-input:checked+.rate-face{background:var(--bad);color:#fff}
+  .rate-label[data-v="na"] .rate-input:checked+.rate-face{background:var(--dim);color:var(--surface)}
+  .rate-input:focus-visible+.rate-face{outline:2px solid var(--accent);outline-offset:2px}
+  .alert{border-radius:11px;padding:.8rem 1rem;font-size:.92rem}
+  .alert-error{background:var(--bad-bg);color:var(--bad);font-weight:600}
+  .alert-note{background:var(--warn-bg);color:var(--text)}
+  .stickybar{position:sticky;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);
+    border-top:1px solid var(--border);margin:1.5rem -1rem 0;padding:.75rem 1rem calc(.75rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .progress-track{height:.55rem;border-radius:99px;background:var(--surface-alt);overflow:hidden;margin-top:.4rem}
+  .progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+  @media (prefers-reduced-motion: reduce){.progress-fill{transition:none} html{scroll-behavior:auto}}
+  .record-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-start;justify-content:space-between;padding:1rem;border-bottom:1px solid var(--border)}
+  .record-row:last-child{border-bottom:none}
+  .pill{display:inline-block;border-radius:99px;background:var(--surface-alt);padding:.1rem .6rem;font-size:.75rem;font-weight:600}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:step}
+  .steps li{display:flex;gap:.8rem;padding:.55rem 0}
+  .steps .n{flex:none;width:1.7rem;height:1.7rem;border-radius:99px;background:var(--accent);color:var(--on-accent);
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;margin-top:.1rem}
+  /* No-JavaScript fallback: app previews (Files / QQ / WhatsApp) block this page's
+     script but still render CSS and native radio state. A CSS counter driven by
+     :checked keeps the "n / 36" count truthful there, and a warning banner that
+     only JavaScript can hide tells the reader to open the file in a real browser. */
+  #auditForm{counter-reset:rated 0}
+  .rate-input:checked{counter-increment:rated 1}
+  .css-count::after{content:counter(rated) " / 36"}
+  html.js .css-count{display:none}
+  html:not(.js) #scoreCount{display:none}
+  html:not(.js) .stickybar .progress-track{display:none}
+  .js-banner{display:block;margin-top:1.25rem}
+  html.js .js-banner{display:none}
+  details summary{cursor:pointer;font-weight:600;min-height:2.25rem;display:flex;align-items:center}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--text);color:var(--bg);padding:.7rem 1.1rem;border-radius:99px;font-size:.9rem;font-weight:600;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="js-banner alert alert-error" role="alert">
+    <strong>This preview can't run the form.</strong> You're viewing this file inside an app preview (Files, QQ or WhatsApp) that blocks the form's code. Taps below will light up, but <strong>“Mark all Adequate”, “Add this record” and the download buttons won't work here — and nothing you tap is recorded.</strong> Tap the <strong>Share</strong> icon and choose <strong>Open in Microsoft Edge</strong> — or Chrome if you have it. Safari doesn't always appear as an option on iPhone for downloaded files, so use Edge instead, then fill it in there.
+  </div>
+
+  <header style="padding:1.75rem 0 1.25rem">
+    <p class="small muted" style="margin:0 0 .35rem;font-weight:600">Community Physiotherapy · Tuen Mun Hospital</p>
+    <h1 class="display">Documentation Audit — Entry Form</h1>
+  </header>
+
+  <section class="card" style="padding:1.1rem 1.15rem" aria-label="How this works">
+    <h2 class="display" style="font-size:1.1rem">How to hand in your audits</h2>
+    <ol class="steps" style="margin-top:.5rem">
+      <li><span class="n">1</span><span>Fill in one record below and tap <strong>Add this record</strong>. Repeat until you have entered all 5 of your audits.</span></li>
+      <li><span class="n">2</span><span>Tap <strong>Download my audits (JSON)</strong> at the bottom — this is the file the coordinator imports.</span></li>
+      <li><span class="n">3</span><span>Send that file to the coordinator by WhatsApp or email. A CSV copy is there too, if they ask for one.</span></li>
+    </ol>
+  </section>
+
+  <form id="auditForm" novalidate style="margin-top:1.25rem">
+    <section class="card" style="padding:1.1rem 1.15rem" aria-label="Record details">
+      <h2 class="display">Record details</h2>
+      <div class="grid2" style="margin-top:.9rem">
+        <div>
+          <label for="auditor">Auditor — your name</label>
+          <input type="text" id="auditor" autocomplete="name" placeholder="e.g. Ms. CHAN Tai Man, APPT" />
+        </div>
+        <div>
+          <label for="auditee">Record written by</label>
+          <input type="text" id="auditee" placeholder="The colleague who wrote this record" />
+          <p class="small muted" style="margin:.3rem 0 0">Must be someone else — you can't audit your own record.</p>
+        </div>
+        <div>
+          <label for="caseRef">Case reference</label>
+          <input type="text" id="caseRef" placeholder="e.g. CPT-014" />
+          <p class="small muted" style="margin:.3rem 0 0">Case code only — never a patient name or HKID number.</p>
+        </div>
+        <div>
+          <label for="auditDate">Date of audit</label>
+          <input type="date" id="auditDate" />
+        </div>
+      </div>
+    </section>
+
+    <noscript><p class="alert alert-error" style="margin-top:1.25rem">This form needs JavaScript switched on to record your ratings — please open it in your phone or computer browser (Edge, Chrome or Safari).</p></noscript>
+    <div id="sections">
+    <section class="card" style="margin-top:1.25rem" aria-label="Subjective Examination">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 1 · Subjective Examination</h2>
+          <p class="small muted" style="margin:.15rem 0 0">I. First Assessment and Treatment — Assessment</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Doctor&#x27;s diagnosis</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Doctor&#x27;s diagnosis">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-diagnosis" id="r-subj-diagnosis-adequate" value="adequate" data-key="subj-diagnosis" data-v="adequate" aria-label="Doctor&#x27;s diagnosis: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-diagnosis" id="r-subj-diagnosis-inadequate" value="inadequate" data-key="subj-diagnosis" data-v="inadequate" aria-label="Doctor&#x27;s diagnosis: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-diagnosis" id="r-subj-diagnosis-not_observed" value="not_observed" data-key="subj-diagnosis" data-v="not_observed" aria-label="Doctor&#x27;s diagnosis: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-diagnosis" id="r-subj-diagnosis-na" value="na" data-key="subj-diagnosis" data-v="na" aria-label="Doctor&#x27;s diagnosis: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Injury on duty</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Injury on duty">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-iod" id="r-subj-iod-adequate" value="adequate" data-key="subj-iod" data-v="adequate" aria-label="Injury on duty: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-iod" id="r-subj-iod-inadequate" value="inadequate" data-key="subj-iod" data-v="inadequate" aria-label="Injury on duty: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-iod" id="r-subj-iod-not_observed" value="not_observed" data-key="subj-iod" data-v="not_observed" aria-label="Injury on duty: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-iod" id="r-subj-iod-na" value="na" data-key="subj-iod" data-v="na" aria-label="Injury on duty: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">History of present illness</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for History of present illness">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-hpi" id="r-subj-hpi-adequate" value="adequate" data-key="subj-hpi" data-v="adequate" aria-label="History of present illness: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-hpi" id="r-subj-hpi-inadequate" value="inadequate" data-key="subj-hpi" data-v="inadequate" aria-label="History of present illness: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-hpi" id="r-subj-hpi-not_observed" value="not_observed" data-key="subj-hpi" data-v="not_observed" aria-label="History of present illness: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-hpi" id="r-subj-hpi-na" value="na" data-key="subj-hpi" data-v="na" aria-label="History of present illness: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Previous treatment received and effect</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Previous treatment received and effect">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-prev-tx" id="r-subj-prev-tx-adequate" value="adequate" data-key="subj-prev-tx" data-v="adequate" aria-label="Previous treatment received and effect: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-prev-tx" id="r-subj-prev-tx-inadequate" value="inadequate" data-key="subj-prev-tx" data-v="inadequate" aria-label="Previous treatment received and effect: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-prev-tx" id="r-subj-prev-tx-not_observed" value="not_observed" data-key="subj-prev-tx" data-v="not_observed" aria-label="Previous treatment received and effect: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-prev-tx" id="r-subj-prev-tx-na" value="na" data-key="subj-prev-tx" data-v="na" aria-label="Previous treatment received and effect: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Chief complaints</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Chief complaints">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-complaints" id="r-subj-complaints-adequate" value="adequate" data-key="subj-complaints" data-v="adequate" aria-label="Chief complaints: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-complaints" id="r-subj-complaints-inadequate" value="inadequate" data-key="subj-complaints" data-v="inadequate" aria-label="Chief complaints: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-complaints" id="r-subj-complaints-not_observed" value="not_observed" data-key="subj-complaints" data-v="not_observed" aria-label="Chief complaints: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-complaints" id="r-subj-complaints-na" value="na" data-key="subj-complaints" data-v="na" aria-label="Chief complaints: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Past medical history</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Past medical history">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-pmh" id="r-subj-pmh-adequate" value="adequate" data-key="subj-pmh" data-v="adequate" aria-label="Past medical history: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-pmh" id="r-subj-pmh-inadequate" value="inadequate" data-key="subj-pmh" data-v="inadequate" aria-label="Past medical history: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-pmh" id="r-subj-pmh-not_observed" value="not_observed" data-key="subj-pmh" data-v="not_observed" aria-label="Past medical history: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-pmh" id="r-subj-pmh-na" value="na" data-key="subj-pmh" data-v="na" aria-label="Past medical history: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Medication</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Medication">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-medication" id="r-subj-medication-adequate" value="adequate" data-key="subj-medication" data-v="adequate" aria-label="Medication: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-medication" id="r-subj-medication-inadequate" value="inadequate" data-key="subj-medication" data-v="inadequate" aria-label="Medication: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-medication" id="r-subj-medication-not_observed" value="not_observed" data-key="subj-medication" data-v="not_observed" aria-label="Medication: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-medication" id="r-subj-medication-na" value="na" data-key="subj-medication" data-v="na" aria-label="Medication: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Relevant imaging &amp; laboratory findings</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Relevant imaging &amp; laboratory findings">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-imaging" id="r-subj-imaging-adequate" value="adequate" data-key="subj-imaging" data-v="adequate" aria-label="Relevant imaging &amp; laboratory findings: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-imaging" id="r-subj-imaging-inadequate" value="inadequate" data-key="subj-imaging" data-v="inadequate" aria-label="Relevant imaging &amp; laboratory findings: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-imaging" id="r-subj-imaging-not_observed" value="not_observed" data-key="subj-imaging" data-v="not_observed" aria-label="Relevant imaging &amp; laboratory findings: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-imaging" id="r-subj-imaging-na" value="na" data-key="subj-imaging" data-v="na" aria-label="Relevant imaging &amp; laboratory findings: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Pre-morbid mobility level</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Pre-morbid mobility level">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-premorbid" id="r-subj-premorbid-adequate" value="adequate" data-key="subj-premorbid" data-v="adequate" aria-label="Pre-morbid mobility level: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-premorbid" id="r-subj-premorbid-inadequate" value="inadequate" data-key="subj-premorbid" data-v="inadequate" aria-label="Pre-morbid mobility level: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-premorbid" id="r-subj-premorbid-not_observed" value="not_observed" data-key="subj-premorbid" data-v="not_observed" aria-label="Pre-morbid mobility level: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-premorbid" id="r-subj-premorbid-na" value="na" data-key="subj-premorbid" data-v="na" aria-label="Pre-morbid mobility level: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Psycho-social history / background</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Psycho-social history / background">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-subj-psychosocial" id="r-subj-psychosocial-adequate" value="adequate" data-key="subj-psychosocial" data-v="adequate" aria-label="Psycho-social history / background: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-subj-psychosocial" id="r-subj-psychosocial-inadequate" value="inadequate" data-key="subj-psychosocial" data-v="inadequate" aria-label="Psycho-social history / background: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-subj-psychosocial" id="r-subj-psychosocial-not_observed" value="not_observed" data-key="subj-psychosocial" data-v="not_observed" aria-label="Psycho-social history / background: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-subj-psychosocial" id="r-subj-psychosocial-na" value="na" data-key="subj-psychosocial" data-v="na" aria-label="Psycho-social history / background: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:1.25rem" aria-label="Objective Examination">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 2 · Objective Examination</h2>
+          <p class="small muted" style="margin:.15rem 0 0">I. First Assessment and Treatment — Assessment</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">General body state</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for General body state">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-obj-general" id="r-obj-general-adequate" value="adequate" data-key="obj-general" data-v="adequate" aria-label="General body state: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-obj-general" id="r-obj-general-inadequate" value="inadequate" data-key="obj-general" data-v="inadequate" aria-label="General body state: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-obj-general" id="r-obj-general-not_observed" value="not_observed" data-key="obj-general" data-v="not_observed" aria-label="General body state: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-obj-general" id="r-obj-general-na" value="na" data-key="obj-general" data-v="na" aria-label="General body state: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Impairments</p>
+          <p class="small muted" style="margin:.1rem 0 0">pain, range &amp; strength</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Impairments">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-obj-impairments" id="r-obj-impairments-adequate" value="adequate" data-key="obj-impairments" data-v="adequate" aria-label="Impairments: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-obj-impairments" id="r-obj-impairments-inadequate" value="inadequate" data-key="obj-impairments" data-v="inadequate" aria-label="Impairments: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-obj-impairments" id="r-obj-impairments-not_observed" value="not_observed" data-key="obj-impairments" data-v="not_observed" aria-label="Impairments: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-obj-impairments" id="r-obj-impairments-na" value="na" data-key="obj-impairments" data-v="na" aria-label="Impairments: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Functional mobility / limitations</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Functional mobility / limitations">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-obj-functional" id="r-obj-functional-adequate" value="adequate" data-key="obj-functional" data-v="adequate" aria-label="Functional mobility / limitations: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-obj-functional" id="r-obj-functional-inadequate" value="inadequate" data-key="obj-functional" data-v="inadequate" aria-label="Functional mobility / limitations: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-obj-functional" id="r-obj-functional-not_observed" value="not_observed" data-key="obj-functional" data-v="not_observed" aria-label="Functional mobility / limitations: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-obj-functional" id="r-obj-functional-na" value="na" data-key="obj-functional" data-v="na" aria-label="Functional mobility / limitations: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Body chart</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Body chart">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-obj-bodychart" id="r-obj-bodychart-adequate" value="adequate" data-key="obj-bodychart" data-v="adequate" aria-label="Body chart: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-obj-bodychart" id="r-obj-bodychart-inadequate" value="inadequate" data-key="obj-bodychart" data-v="inadequate" aria-label="Body chart: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-obj-bodychart" id="r-obj-bodychart-not_observed" value="not_observed" data-key="obj-bodychart" data-v="not_observed" aria-label="Body chart: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-obj-bodychart" id="r-obj-bodychart-na" value="na" data-key="obj-bodychart" data-v="na" aria-label="Body chart: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Special tests and assessment tools</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Special tests and assessment tools">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-obj-special" id="r-obj-special-adequate" value="adequate" data-key="obj-special" data-v="adequate" aria-label="Special tests and assessment tools: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-obj-special" id="r-obj-special-inadequate" value="inadequate" data-key="obj-special" data-v="inadequate" aria-label="Special tests and assessment tools: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-obj-special" id="r-obj-special-not_observed" value="not_observed" data-key="obj-special" data-v="not_observed" aria-label="Special tests and assessment tools: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-obj-special" id="r-obj-special-na" value="na" data-key="obj-special" data-v="na" aria-label="Special tests and assessment tools: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:1.25rem" aria-label="Problem Identification and Goal Setting">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 3 · Problem Identification and Goal Setting</h2>
+          <p class="small muted" style="margin:.15rem 0 0">I. First Assessment and Treatment — Assessment</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Physiotherapist&#x27;s impression of patient&#x27;s condition</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Physiotherapist&#x27;s impression of patient&#x27;s condition">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-prob-impression" id="r-prob-impression-adequate" value="adequate" data-key="prob-impression" data-v="adequate" aria-label="Physiotherapist&#x27;s impression of patient&#x27;s condition: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-prob-impression" id="r-prob-impression-inadequate" value="inadequate" data-key="prob-impression" data-v="inadequate" aria-label="Physiotherapist&#x27;s impression of patient&#x27;s condition: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-prob-impression" id="r-prob-impression-not_observed" value="not_observed" data-key="prob-impression" data-v="not_observed" aria-label="Physiotherapist&#x27;s impression of patient&#x27;s condition: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-prob-impression" id="r-prob-impression-na" value="na" data-key="prob-impression" data-v="na" aria-label="Physiotherapist&#x27;s impression of patient&#x27;s condition: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Problems identified, numbered and listed</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Problems identified, numbered and listed">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-prob-list" id="r-prob-list-adequate" value="adequate" data-key="prob-list" data-v="adequate" aria-label="Problems identified, numbered and listed: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-prob-list" id="r-prob-list-inadequate" value="inadequate" data-key="prob-list" data-v="inadequate" aria-label="Problems identified, numbered and listed: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-prob-list" id="r-prob-list-not_observed" value="not_observed" data-key="prob-list" data-v="not_observed" aria-label="Problems identified, numbered and listed: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-prob-list" id="r-prob-list-na" value="na" data-key="prob-list" data-v="na" aria-label="Problems identified, numbered and listed: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Goal setting</p>
+          <p class="small muted" style="margin:.1rem 0 0">goals to be achieved are listed out</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Goal setting">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-prob-goals" id="r-prob-goals-adequate" value="adequate" data-key="prob-goals" data-v="adequate" aria-label="Goal setting: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-prob-goals" id="r-prob-goals-inadequate" value="inadequate" data-key="prob-goals" data-v="inadequate" aria-label="Goal setting: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-prob-goals" id="r-prob-goals-not_observed" value="not_observed" data-key="prob-goals" data-v="not_observed" aria-label="Goal setting: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-prob-goals" id="r-prob-goals-na" value="na" data-key="prob-goals" data-v="na" aria-label="Goal setting: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:1.25rem" aria-label="Intervention &amp; Evaluation">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 4 · Intervention &amp; Evaluation</h2>
+          <p class="small muted" style="margin:.15rem 0 0">I. First Assessment and Treatment — Intervention / Evaluation</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Treatments relevant and appropriate to problems identified</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Treatments relevant and appropriate to problems identified">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-int-relevant" id="r-int-relevant-adequate" value="adequate" data-key="int-relevant" data-v="adequate" aria-label="Treatments relevant and appropriate to problems identified: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-int-relevant" id="r-int-relevant-inadequate" value="inadequate" data-key="int-relevant" data-v="inadequate" aria-label="Treatments relevant and appropriate to problems identified: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-int-relevant" id="r-int-relevant-not_observed" value="not_observed" data-key="int-relevant" data-v="not_observed" aria-label="Treatments relevant and appropriate to problems identified: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-int-relevant" id="r-int-relevant-na" value="na" data-key="int-relevant" data-v="na" aria-label="Treatments relevant and appropriate to problems identified: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Treatment plan</p>
+          <p class="small muted" style="margin:.1rem 0 0">includes modality, techniques, frequency and duration</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Treatment plan">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-int-plan" id="r-int-plan-adequate" value="adequate" data-key="int-plan" data-v="adequate" aria-label="Treatment plan: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-int-plan" id="r-int-plan-inadequate" value="inadequate" data-key="int-plan" data-v="inadequate" aria-label="Treatment plan: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-int-plan" id="r-int-plan-not_observed" value="not_observed" data-key="int-plan" data-v="not_observed" aria-label="Treatment plan: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-int-plan" id="r-int-plan-na" value="na" data-key="int-plan" data-v="na" aria-label="Treatment plan: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Checking of contraindications and precautions as necessary</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Checking of contraindications and precautions as necessary">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-int-contra" id="r-int-contra-adequate" value="adequate" data-key="int-contra" data-v="adequate" aria-label="Checking of contraindications and precautions as necessary: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-int-contra" id="r-int-contra-inadequate" value="inadequate" data-key="int-contra" data-v="inadequate" aria-label="Checking of contraindications and precautions as necessary: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-int-contra" id="r-int-contra-not_observed" value="not_observed" data-key="int-contra" data-v="not_observed" aria-label="Checking of contraindications and precautions as necessary: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-int-contra" id="r-int-contra-na" value="na" data-key="int-contra" data-v="na" aria-label="Checking of contraindications and precautions as necessary: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">HA Go prescription for patients if indicated</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for HA Go prescription for patients if indicated">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-int-hago" id="r-int-hago-adequate" value="adequate" data-key="int-hago" data-v="adequate" aria-label="HA Go prescription for patients if indicated: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-int-hago" id="r-int-hago-inadequate" value="inadequate" data-key="int-hago" data-v="inadequate" aria-label="HA Go prescription for patients if indicated: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-int-hago" id="r-int-hago-not_observed" value="not_observed" data-key="int-hago" data-v="not_observed" aria-label="HA Go prescription for patients if indicated: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-int-hago" id="r-int-hago-na" value="na" data-key="int-hago" data-v="na" aria-label="HA Go prescription for patients if indicated: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Post-treatment evaluation</p>
+          <p class="small muted" style="margin:.1rem 0 0">checking and recording of post-treatment responses</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Post-treatment evaluation">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-int-eval" id="r-int-eval-adequate" value="adequate" data-key="int-eval" data-v="adequate" aria-label="Post-treatment evaluation: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-int-eval" id="r-int-eval-inadequate" value="inadequate" data-key="int-eval" data-v="inadequate" aria-label="Post-treatment evaluation: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-int-eval" id="r-int-eval-not_observed" value="not_observed" data-key="int-eval" data-v="not_observed" aria-label="Post-treatment evaluation: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-int-eval" id="r-int-eval-na" value="na" data-key="int-eval" data-v="na" aria-label="Post-treatment evaluation: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:1.25rem" aria-label="Subsequent Assessment and Treatment">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 5 · Subsequent Assessment and Treatment</h2>
+          <p class="small muted" style="margin:.15rem 0 0">II. Subsequent Assessment and Treatment</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Update patient documentation after each treatment session</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Update patient documentation after each treatment session">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-update" id="r-sub-update-adequate" value="adequate" data-key="sub-update" data-v="adequate" aria-label="Update patient documentation after each treatment session: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-update" id="r-sub-update-inadequate" value="inadequate" data-key="sub-update" data-v="inadequate" aria-label="Update patient documentation after each treatment session: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-update" id="r-sub-update-not_observed" value="not_observed" data-key="sub-update" data-v="not_observed" aria-label="Update patient documentation after each treatment session: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-update" id="r-sub-update-na" value="na" data-key="sub-update" data-v="na" aria-label="Update patient documentation after each treatment session: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Thorough reassessment performed regularly</p>
+          <p class="small muted" style="margin:.1rem 0 0">cases with minimal progression discussed with mentor, with documentation</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Thorough reassessment performed regularly">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-reassess" id="r-sub-reassess-adequate" value="adequate" data-key="sub-reassess" data-v="adequate" aria-label="Thorough reassessment performed regularly: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-reassess" id="r-sub-reassess-inadequate" value="inadequate" data-key="sub-reassess" data-v="inadequate" aria-label="Thorough reassessment performed regularly: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-reassess" id="r-sub-reassess-not_observed" value="not_observed" data-key="sub-reassess" data-v="not_observed" aria-label="Thorough reassessment performed regularly: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-reassess" id="r-sub-reassess-na" value="na" data-key="sub-reassess" data-v="na" aria-label="Thorough reassessment performed regularly: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Chief complaints, including response to previous treatment</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Chief complaints, including response to previous treatment">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-complaints" id="r-sub-complaints-adequate" value="adequate" data-key="sub-complaints" data-v="adequate" aria-label="Chief complaints, including response to previous treatment: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-complaints" id="r-sub-complaints-inadequate" value="inadequate" data-key="sub-complaints" data-v="inadequate" aria-label="Chief complaints, including response to previous treatment: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-complaints" id="r-sub-complaints-not_observed" value="not_observed" data-key="sub-complaints" data-v="not_observed" aria-label="Chief complaints, including response to previous treatment: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-complaints" id="r-sub-complaints-na" value="na" data-key="sub-complaints" data-v="na" aria-label="Chief complaints, including response to previous treatment: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Latest relevant imaging &amp; laboratory findings</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Latest relevant imaging &amp; laboratory findings">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-imaging" id="r-sub-imaging-adequate" value="adequate" data-key="sub-imaging" data-v="adequate" aria-label="Latest relevant imaging &amp; laboratory findings: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-imaging" id="r-sub-imaging-inadequate" value="inadequate" data-key="sub-imaging" data-v="inadequate" aria-label="Latest relevant imaging &amp; laboratory findings: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-imaging" id="r-sub-imaging-not_observed" value="not_observed" data-key="sub-imaging" data-v="not_observed" aria-label="Latest relevant imaging &amp; laboratory findings: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-imaging" id="r-sub-imaging-na" value="na" data-key="sub-imaging" data-v="na" aria-label="Latest relevant imaging &amp; laboratory findings: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">General body state</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for General body state">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-general" id="r-sub-general-adequate" value="adequate" data-key="sub-general" data-v="adequate" aria-label="General body state: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-general" id="r-sub-general-inadequate" value="inadequate" data-key="sub-general" data-v="inadequate" aria-label="General body state: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-general" id="r-sub-general-not_observed" value="not_observed" data-key="sub-general" data-v="not_observed" aria-label="General body state: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-general" id="r-sub-general-na" value="na" data-key="sub-general" data-v="na" aria-label="General body state: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Impairments</p>
+          <p class="small muted" style="margin:.1rem 0 0">pain, range and strength</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Impairments">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-impairments" id="r-sub-impairments-adequate" value="adequate" data-key="sub-impairments" data-v="adequate" aria-label="Impairments: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-impairments" id="r-sub-impairments-inadequate" value="inadequate" data-key="sub-impairments" data-v="inadequate" aria-label="Impairments: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-impairments" id="r-sub-impairments-not_observed" value="not_observed" data-key="sub-impairments" data-v="not_observed" aria-label="Impairments: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-impairments" id="r-sub-impairments-na" value="na" data-key="sub-impairments" data-v="na" aria-label="Impairments: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Functional mobility / limitations</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Functional mobility / limitations">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-functional" id="r-sub-functional-adequate" value="adequate" data-key="sub-functional" data-v="adequate" aria-label="Functional mobility / limitations: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-functional" id="r-sub-functional-inadequate" value="inadequate" data-key="sub-functional" data-v="inadequate" aria-label="Functional mobility / limitations: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-functional" id="r-sub-functional-not_observed" value="not_observed" data-key="sub-functional" data-v="not_observed" aria-label="Functional mobility / limitations: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-functional" id="r-sub-functional-na" value="na" data-key="sub-functional" data-v="na" aria-label="Functional mobility / limitations: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Special tests and assessment tools</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Special tests and assessment tools">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-special" id="r-sub-special-adequate" value="adequate" data-key="sub-special" data-v="adequate" aria-label="Special tests and assessment tools: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-special" id="r-sub-special-inadequate" value="inadequate" data-key="sub-special" data-v="inadequate" aria-label="Special tests and assessment tools: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-special" id="r-sub-special-not_observed" value="not_observed" data-key="sub-special" data-v="not_observed" aria-label="Special tests and assessment tools: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-special" id="r-sub-special-na" value="na" data-key="sub-special" data-v="na" aria-label="Special tests and assessment tools: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Problem&#x27;s list modified if necessary</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Problem&#x27;s list modified if necessary">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-problist" id="r-sub-problist-adequate" value="adequate" data-key="sub-problist" data-v="adequate" aria-label="Problem&#x27;s list modified if necessary: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-problist" id="r-sub-problist-inadequate" value="inadequate" data-key="sub-problist" data-v="inadequate" aria-label="Problem&#x27;s list modified if necessary: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-problist" id="r-sub-problist-not_observed" value="not_observed" data-key="sub-problist" data-v="not_observed" aria-label="Problem&#x27;s list modified if necessary: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-problist" id="r-sub-problist-na" value="na" data-key="sub-problist" data-v="na" aria-label="Problem&#x27;s list modified if necessary: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Change of goal if any</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Change of goal if any">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-goal" id="r-sub-goal-adequate" value="adequate" data-key="sub-goal" data-v="adequate" aria-label="Change of goal if any: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-goal" id="r-sub-goal-inadequate" value="inadequate" data-key="sub-goal" data-v="inadequate" aria-label="Change of goal if any: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-goal" id="r-sub-goal-not_observed" value="not_observed" data-key="sub-goal" data-v="not_observed" aria-label="Change of goal if any: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-goal" id="r-sub-goal-na" value="na" data-key="sub-goal" data-v="na" aria-label="Change of goal if any: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Change of treatment modalities and parameters recorded on the same day</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Change of treatment modalities and parameters recorded on the same day">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-txchange" id="r-sub-txchange-adequate" value="adequate" data-key="sub-txchange" data-v="adequate" aria-label="Change of treatment modalities and parameters recorded on the same day: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-txchange" id="r-sub-txchange-inadequate" value="inadequate" data-key="sub-txchange" data-v="inadequate" aria-label="Change of treatment modalities and parameters recorded on the same day: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-txchange" id="r-sub-txchange-not_observed" value="not_observed" data-key="sub-txchange" data-v="not_observed" aria-label="Change of treatment modalities and parameters recorded on the same day: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-txchange" id="r-sub-txchange-na" value="na" data-key="sub-txchange" data-v="na" aria-label="Change of treatment modalities and parameters recorded on the same day: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">HA Go prescription for patients if indicated</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for HA Go prescription for patients if indicated">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-sub-hago" id="r-sub-hago-adequate" value="adequate" data-key="sub-hago" data-v="adequate" aria-label="HA Go prescription for patients if indicated: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-sub-hago" id="r-sub-hago-inadequate" value="inadequate" data-key="sub-hago" data-v="inadequate" aria-label="HA Go prescription for patients if indicated: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-sub-hago" id="r-sub-hago-not_observed" value="not_observed" data-key="sub-hago" data-v="not_observed" aria-label="HA Go prescription for patients if indicated: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-sub-hago" id="r-sub-hago-na" value="na" data-key="sub-hago" data-v="na" aria-label="HA Go prescription for patients if indicated: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:1.25rem" aria-label="Discharge Summary">
+      <div class="section-head">
+        <div>
+          <h2 class="display" style="font-size:1.15rem">Table 6 · Discharge Summary</h2>
+          <p class="small muted" style="margin:.15rem 0 0">II. Subsequent Assessment and Treatment — Discharge</p>
+        </div>
+        <button type="button" class="btn btn-small" data-markall>Mark all Adequate</button>
+      </div>
+      <ul class="items">
+        <li>
+          <p style="margin:0;font-weight:600;font-size:.95rem">Discharge summary</p>
+          <p class="small muted" style="margin:.1rem 0 0">includes subjective &amp; objective examination, response to treatment, reasons for discharge and outcome measurement / satisfaction</p>
+          <div class="ratings" role="radiogroup" aria-label="Rating for Discharge summary">
+            <label class="rate-label" data-v="adequate"><input class="rate-input" type="radio" name="rating-dis-summary" id="r-dis-summary-adequate" value="adequate" data-key="dis-summary" data-v="adequate" aria-label="Discharge summary: Adequate" /><span class="rate-face">Adequate</span></label>
+            <label class="rate-label" data-v="inadequate"><input class="rate-input" type="radio" name="rating-dis-summary" id="r-dis-summary-inadequate" value="inadequate" data-key="dis-summary" data-v="inadequate" aria-label="Discharge summary: Inadequate" /><span class="rate-face">Inadequate</span></label>
+            <label class="rate-label" data-v="not_observed"><input class="rate-input" type="radio" name="rating-dis-summary" id="r-dis-summary-not_observed" value="not_observed" data-key="dis-summary" data-v="not_observed" aria-label="Discharge summary: Not observed" /><span class="rate-face">Not observed</span></label>
+            <label class="rate-label" data-v="na"><input class="rate-input" type="radio" name="rating-dis-summary" id="r-dis-summary-na" value="na" data-key="dis-summary" data-v="na" aria-label="Discharge summary: N/A" /><span class="rate-face">N/A</span></label>
+          </div>
+        </li>
+      </ul>
+    </section>
+    </div>
+
+    <section class="card" style="padding:1.1rem 1.15rem;margin-top:1.25rem" aria-label="Auditor comments">
+      <label for="comments">Common mistakes / comments on this record <span class="muted" style="font-weight:400">(optional)</span></label>
+      <textarea id="comments" rows="3" placeholder="e.g. Treatment plan missing frequency; HA Go not prescribed though indicated"></textarea>
+    </section>
+
+    <p id="formError" class="alert alert-error" role="alert" style="display:none;margin-top:1rem"></p>
+
+    <div class="stickybar">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:10rem">
+          <p class="small" style="margin:0" role="status"><strong id="scoreCount">0 / 36</strong><strong class="css-count" aria-hidden="true"></strong> <span class="muted">items rated — all 36 are needed for one record</span></p>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="scoreFill" style="width:0%"></div></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn" style="flex:none">Add this record</button>
+      </div>
+    </div>
+  </form>
+
+  <section style="margin-top:2rem" aria-label="Your audits in this session">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+      <h2 class="display">Your audits entered here</h2>
+      <p class="small" style="margin:0" role="status"><strong id="auditCount">0 / 5</strong> <span class="muted">records entered</span></p>
+    </div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="auditFill" style="width:0%"></div></div>
+    <div class="card" id="recordListWrap" style="margin-top:1rem">
+      <p class="muted" id="emptyList" style="padding:1.1rem 1.15rem;margin:0">Nothing entered yet. Your finished records will appear here, ready to export.</p>
+      <div id="recordList"></div>
+    </div>
+  </section>
+
+  <section class="card" style="padding:1.1rem 1.15rem;margin-top:1.5rem" aria-label="Export your audits">
+    <h2 class="display">Send your audits to the coordinator</h2>
+    <p class="muted small" style="margin:.5rem 0 0">Download the file, then send it to the coordinator by WhatsApp or email.</p>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem">
+      <button type="button" class="btn btn-primary" id="dlJson" disabled>Download my audits (JSON)</button>
+      <button type="button" class="btn" id="dlCsv" disabled>Download as CSV</button>
+      <button type="button" class="btn" id="copyBtn" disabled>Copy a short summary</button>
+    </div>
+    <p class="small muted" id="exportHint" style="margin:.7rem 0 0">The download buttons switch on once you've added at least one record above.</p>
+    <p class="small" id="copyMsg" role="status" style="margin:.4rem 0 0"></p>
+  </section>
+
+  <details class="card" style="padding:.4rem 1.15rem 1rem;margin-top:1.5rem">
+    <summary>What the ratings mean</summary>
+    <ul class="small" style="margin:.4rem 0 0;padding-left:1.2rem;line-height:1.7">
+      <li><strong>Adequate</strong> — the item is documented properly and completely.</li>
+      <li><strong>Inadequate</strong> — the item is documented, but incompletely or unclearly.</li>
+      <li><strong>Not observed</strong> — the item should be there but is missing from the record.</li>
+      <li><strong>N/A</strong> — the item does not apply to this record.</li>
+    </ul>
+    <p class="small muted" style="margin:.6rem 0 0">Appendix I — Clinical Documentation Assessment Form, as used in the CPT documentation audit.</p>
+  </details>
+
+  <footer class="small muted" style="margin-top:2rem;text-align:center">
+    CPT Documentation Audit · Entry form for auditors · Questions? Ask the audit coordinator.
+  </footer>
+</div>
+
+<div class="toast" id="toast" style="display:none" role="status"></div>
+
+<script>
+document.documentElement.classList.add("js");
+var SECTIONS = [
+  { key:"subjective", table:"Table 1", title:"Subjective Examination", part:"I. First Assessment and Treatment — Assessment", items:[
+    ["subj-diagnosis","Doctor's diagnosis"],["subj-iod","Injury on duty"],["subj-hpi","History of present illness"],
+    ["subj-prev-tx","Previous treatment received and effect"],["subj-complaints","Chief complaints"],["subj-pmh","Past medical history"],
+    ["subj-medication","Medication"],["subj-imaging","Relevant imaging & laboratory findings"],["subj-premorbid","Pre-morbid mobility level"],
+    ["subj-psychosocial","Psycho-social history / background"]]},
+  { key:"objective", table:"Table 2", title:"Objective Examination", part:"I. First Assessment and Treatment — Assessment", items:[
+    ["obj-general","General body state"],["obj-impairments","Impairments","pain, range & strength"],
+    ["obj-functional","Functional mobility / limitations"],["obj-bodychart","Body chart"],
+    ["obj-special","Special tests and assessment tools"]]},
+  { key:"problems", table:"Table 3", title:"Problem Identification and Goal Setting", part:"I. First Assessment and Treatment — Assessment", items:[
+    ["prob-impression","Physiotherapist's impression of patient's condition"],["prob-list","Problems identified, numbered and listed"],
+    ["prob-goals","Goal setting","goals to be achieved are listed out"]]},
+  { key:"intervention", table:"Table 4", title:"Intervention & Evaluation", part:"I. First Assessment and Treatment — Intervention / Evaluation", items:[
+    ["int-relevant","Treatments relevant and appropriate to problems identified"],
+    ["int-plan","Treatment plan","includes modality, techniques, frequency and duration"],
+    ["int-contra","Checking of contraindications and precautions as necessary"],
+    ["int-hago","HA Go prescription for patients if indicated"],
+    ["int-eval","Post-treatment evaluation","checking and recording of post-treatment responses"]]},
+  { key:"subsequent", table:"Table 5", title:"Subsequent Assessment and Treatment", part:"II. Subsequent Assessment and Treatment", items:[
+    ["sub-update","Update patient documentation after each treatment session"],
+    ["sub-reassess","Thorough reassessment performed regularly","cases with minimal progression discussed with mentor, with documentation"],
+    ["sub-complaints","Chief complaints, including response to previous treatment"],
+    ["sub-imaging","Latest relevant imaging & laboratory findings"],["sub-general","General body state"],
+    ["sub-impairments","Impairments","pain, range and strength"],["sub-functional","Functional mobility / limitations"],
+    ["sub-special","Special tests and assessment tools"],["sub-problist","Problem's list modified if necessary"],
+    ["sub-goal","Change of goal if any"],
+    ["sub-txchange","Change of treatment modalities and parameters recorded on the same day"],
+    ["sub-hago","HA Go prescription for patients if indicated"]]},
+  { key:"discharge", table:"Table 6", title:"Discharge Summary", part:"II. Subsequent Assessment and Treatment — Discharge", items:[
+    ["dis-summary","Discharge summary","includes subjective & objective examination, response to treatment, reasons for discharge and outcome measurement / satisfaction"]]}
+];
+var ALL_KEYS = [];
+SECTIONS.forEach(function(s){ s.items.forEach(function(i){ ALL_KEYS.push(i[0]); }); });
+var TOTAL = ALL_KEYS.length; // 36
+var RATINGS = [
+  ["adequate","Adequate"],["inadequate","Inadequate"],["not_observed","Not observed"],["na","N/A"]
+];
+var LABEL = { adequate:"Adequate", inadequate:"Inadequate", not_observed:"Not observed", na:"N/A" };
+
+var scores = {};
+var records = [];
+var editingId = null;
+var nextId = 1;
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---- wire up the native radio ratings in the static markup above ----
+   The radios are real form controls: a tap selects one natively (checked
+   state + styling need no script), which keeps them tappable on iPhone —
+   including viewers that render the page but block button scripts.
+   The change listener below only mirrors that state for counting/saving. */
+function syncScoresFromDOM(){
+  var checked = document.querySelectorAll(".rate-input:checked");
+  var next = {};
+  for (var i = 0; i < checked.length; i++){ next[checked[i].dataset.key] = checked[i].dataset.v; }
+  scores = next;
+}
+function markSectionAdequate(btn){
+  var card = btn.closest ? btn.closest("section") : null;
+  if (!card) return;
+  var ins = card.querySelectorAll(".rate-input");
+  for (var x = 0; x < ins.length; x++){
+    if (ins[x].dataset.v === "adequate"){ ins[x].checked = true; }
+  }
+  syncScoresFromDOM(); refreshCount();
+}
+(function wireForm(){
+  var inputs = document.querySelectorAll(".rate-input");
+  for (var i = 0; i < inputs.length; i++){
+    inputs[i].addEventListener("change", function(){ syncScoresFromDOM(); refreshCount(); });
+    inputs[i].addEventListener("click", function(){ setTimeout(function(){ syncScoresFromDOM(); refreshCount(); }, 0); });
+  }
+  var markBtns = document.querySelectorAll("[data-markall]");
+  for (var j = 0; j < markBtns.length; j++){
+    (function(btn){
+      btn.addEventListener("click", function(){ markSectionAdequate(btn); });
+    })(markBtns[j]);
+  }
+  /* Delegated backstops: if a webview drops a per-control listener, the same
+     tap still reaches the document and the count is re-synced from the DOM. */
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.classList && e.target.classList.contains("rate-input")){ syncScoresFromDOM(); refreshCount(); }
+  });
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-markall]") : null;
+    if (b) markSectionAdequate(b);
+  });
+  window.addEventListener("pageshow", function(){ refreshCount(); });
+})();
+
+function refreshRatings(){
+  var inputs = document.querySelectorAll(".rate-input");
+  for (var i = 0; i < inputs.length; i++){
+    var inp = inputs[i];
+    inp.checked = scores[inp.dataset.key] === inp.dataset.v;
+  }
+}
+function scoredCount(){ syncScoresFromDOM(); return ALL_KEYS.filter(function(k){ return scores[k]; }).length; }
+function refreshCount(){
+  var n = scoredCount();
+  $("scoreCount").textContent = n + " / " + TOTAL;
+  $("scoreFill").style.width = (n / TOTAL * 100) + "%";
+}
+
+function showError(msg){
+  var e = $("formError");
+  if (!msg){ e.style.display = "none"; e.textContent = ""; return; }
+  e.textContent = msg; e.style.display = "block";
+  e.scrollIntoView({ behavior:"smooth", block:"center" });
+}
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.style.display = "block";
+  setTimeout(function(){ t.style.display = "none"; }, 2600);
+}
+
+function todayStr(){
+  var d = new Date();
+  var m = String(d.getMonth()+1).padStart(2,"0"), day = String(d.getDate()).padStart(2,"0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+$("auditDate").value = todayStr();
+
+/* ---- submit / edit ---- */
+$("auditForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  showError("");
+  var auditor = $("auditor").value.trim();
+  var auditee = $("auditee").value.trim();
+  var caseRef = $("caseRef").value.trim();
+  var auditDate = $("auditDate").value || todayStr();
+  var comments = $("comments").value.trim();
+  if (!auditor) return showError("Type your name as auditor first.");
+  if (!auditee) return showError("Type the name of the colleague who wrote this record.");
+  if (auditor.toLowerCase() === auditee.toLowerCase()) return showError("You can't audit your own record — the record owner must be a different colleague.");
+  if (!caseRef) return showError("Enter a case reference (an internal code — no patient name or HKID).");
+  var n = scoredCount();
+  if (n < TOTAL) return showError("This record still has " + (TOTAL - n) + " unrated item" + (TOTAL - n === 1 ? "" : "s") + ". Rate all " + TOTAL + " items before adding it, so the coordinator receives a complete record.");
+
+  var rec = { auditor:auditor, auditee:auditee, caseRef:caseRef, auditDate:auditDate, scores:Object.assign({}, scores), comments:comments };
+  if (editingId !== null){
+    for (var i = 0; i < records.length; i++){ if (records[i]._id === editingId){ rec._id = editingId; records[i] = rec; } }
+    editingId = null;
+    $("submitBtn").textContent = "Add this record";
+    toast("Record updated");
+  } else {
+    rec._id = nextId++;
+    records.push(rec);
+    toast("Record added — " + records.length + " of 5 entered");
+  }
+  resetForm(true);
+  renderRecords();
+  window.scrollTo({ top: document.querySelector('[aria-label="Your audits in this session"]').offsetTop - 12, behavior:"smooth" });
+});
+
+function resetForm(keepAuditor){
+  if (!keepAuditor) $("auditor").value = "";
+  $("auditee").value = ""; $("caseRef").value = ""; $("comments").value = "";
+  $("auditDate").value = todayStr();
+  scores = {};
+  refreshRatings(); refreshCount(); showError("");
+}
+
+function renderRecords(){
+  var list = $("recordList");
+  list.innerHTML = "";
+  $("emptyList").style.display = records.length ? "none" : "block";
+  $("auditCount").textContent = records.length + " / 5";
+  $("auditFill").style.width = Math.min(100, records.length / 5 * 100) + "%";
+  var has = records.length > 0;
+  $("dlJson").disabled = !has; $("dlCsv").disabled = !has; $("copyBtn").disabled = !has;
+  $("exportHint").textContent = has
+    ? records.length >= 5 ? "All 5 records are in — download the JSON and send it to the coordinator." : "You can download at any time, but the coordinator needs all 5 records — " + (5 - records.length) + " still to go."
+    : "The download buttons switch on once you've added at least one record above.";
+
+  records.forEach(function(r, idx){
+    var row = document.createElement("div"); row.className = "record-row";
+    var left = document.createElement("div"); left.style.minWidth = "0";
+    var title = document.createElement("p"); title.style.margin = "0"; title.style.fontWeight = "700";
+    title.textContent = "Record " + (idx + 1) + " — Case " + r.caseRef + " ";
+    var pill = document.createElement("span"); pill.className = "pill"; pill.textContent = "Complete · 36/36 rated";
+    title.appendChild(pill);
+    var sub = document.createElement("p"); sub.className = "small muted"; sub.style.margin = ".25rem 0 0";
+    sub.textContent = r.auditee + "'s record · audited by " + r.auditor + " · " + r.auditDate;
+    left.appendChild(title); left.appendChild(sub);
+    if (r.comments){
+      var c = document.createElement("p"); c.className = "small"; c.style.margin = ".3rem 0 0"; c.style.fontStyle = "italic"; c.style.color = "var(--dim)";
+      c.textContent = "“" + r.comments + "”";
+      left.appendChild(c);
+    }
+    var actions = document.createElement("div"); actions.style.display = "flex"; actions.style.gap = ".5rem"; actions.style.flex = "none";
+    var editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "btn btn-small"; editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", function(){ loadForEdit(r._id); });
+    var delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn btn-small"; delBtn.textContent = "Remove";
+    delBtn.style.color = "var(--bad)";
+    delBtn.setAttribute("aria-label", "Remove audit of case " + r.caseRef);
+    delBtn.addEventListener("click", function(){
+      if (delBtn.dataset.confirm === "1"){
+        records = records.filter(function(x){ return x._id !== r._id; });
+        if (editingId === r._id){ editingId = null; $("submitBtn").textContent = "Add this record"; resetForm(true); }
+        renderRecords(); toast("Record removed");
+      } else {
+        delBtn.dataset.confirm = "1"; delBtn.textContent = "Tap again to remove";
+        setTimeout(function(){ delBtn.dataset.confirm = ""; delBtn.textContent = "Remove"; }, 3000);
+      }
+    });
+    actions.appendChild(editBtn); actions.appendChild(delBtn);
+    row.appendChild(left); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+
+function loadForEdit(id){
+  var r = null;
+  records.forEach(function(x){ if (x._id === id) r = x; });
+  if (!r) return;
+  editingId = id;
+  $("auditor").value = r.auditor; $("auditee").value = r.auditee; $("caseRef").value = r.caseRef;
+  $("auditDate").value = r.auditDate; $("comments").value = r.comments || "";
+  scores = Object.assign({}, r.scores);
+  refreshRatings(); refreshCount(); showError("");
+  $("submitBtn").textContent = "Save changes to this record";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast("Editing case " + r.caseRef);
+}
+
+/* ---- export ---- */
+function exportRecords(){
+  return records.map(function(r){
+    return { auditor:r.auditor, auditee:r.auditee, caseRef:r.caseRef, auditDate:r.auditDate, scores:r.scores, comments:r.comments };
+  });
+}
+function fileStem(){
+  var name = (records[0] && records[0].auditor ? records[0].auditor : "auditor").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  return "cpt-audit-" + (name || "auditor") + "-" + records.length + "-records";
+}
+function download(filename, text, type){
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+$("dlJson").addEventListener("click", function(){
+  var payload = {
+    tool: "CPT Documentation Audit",
+    format: "cpt-audit-export-v1",
+    exportedAt: new Date().toISOString(),
+    auditor: records[0] ? records[0].auditor : "",
+    recordCount: records.length,
+    records: exportRecords()
+  };
+  download(fileStem() + ".json", JSON.stringify(payload, null, 2), "application/json");
+  toast("JSON downloaded — send it to the coordinator");
+});
+$("dlCsv").addEventListener("click", function(){
+  var labels = [];
+  SECTIONS.forEach(function(s){ s.items.forEach(function(i){ labels.push(i[1]); }); });
+  var esc = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+  var header = ["Case reference","Auditor","Record written by","Audit date"].concat(labels).concat(["Comments"]);
+  var lines = [header.map(esc).join(",")];
+  records.forEach(function(r){
+    var row = [r.caseRef, r.auditor, r.auditee, r.auditDate];
+    ALL_KEYS.forEach(function(k){ row.push(r.scores[k] ? LABEL[r.scores[k]] : ""); });
+    row.push(r.comments || "");
+    lines.push(row.map(esc).join(","));
+  });
+  download(fileStem() + ".csv", lines.join("\n"), "text/csv");
+  toast("CSV downloaded");
+});
+$("copyBtn").addEventListener("click", function(){
+  var lines = ["CPT Documentation Audit — my submitted audits", "Auditor: " + (records[0] ? records[0].auditor : ""), "Records entered: " + records.length + " of 5", ""];
+  records.forEach(function(r, i){ lines.push((i + 1) + ". Case " + r.caseRef + " — " + r.auditee + "'s record · " + r.auditDate); });
+  lines.push("", "Full answers are in the JSON file I'll send with this.");
+  var done = function(ok){ $("copyMsg").textContent = ok ? "Summary copied — paste it into WhatsApp or email for the coordinator, and attach the JSON file." : "Copy didn't work on this device — use the download buttons instead."; };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lines.join("\n")).then(function(){ done(true); }, function(){ done(false); });
+  } else { done(false); }
+});
+
+renderRecords();
+refreshCount();
+</script>
+</body>
+</html>
